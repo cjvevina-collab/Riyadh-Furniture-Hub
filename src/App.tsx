@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { User } from 'firebase/auth';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -35,10 +35,130 @@ import { INITIAL_PRODUCTS } from './data/initialData';
 import { getStoredCategories } from './data/categories';
 import { Language } from './data/translations';
 
+type AppTab = 'home' | 'story' | 'shop' | 'categories' | 'contact' | 'product';
+
+function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function getProductHash(product: Product, allProducts: Product[]): string {
+  const baseSlug = slugify(product.title);
+  if (!baseSlug) {
+    return `#product/${encodeURIComponent(product.id)}`;
+  }
+  const hasDuplicateTitle = allProducts.some(
+    (p) => p.id !== product.id && slugify(p.title) === baseSlug
+  );
+  return hasDuplicateTitle
+    ? `#product/${baseSlug}--${encodeURIComponent(product.id)}`
+    : `#product/${baseSlug}`;
+}
+
+function getRouteHash(
+  tab: AppTab,
+  options?: { category?: string; product?: Product; products?: Product[] }
+): string {
+  switch (tab) {
+    case 'home':
+      return '#home';
+    case 'story':
+      return '#our-story';
+    case 'categories':
+      return '#categories';
+    case 'contact':
+      return '#contact';
+    case 'shop': {
+      const cat = options?.category;
+      if (cat && cat !== 'all' && cat !== 'All Products') {
+        const catSlug = slugify(cat) || encodeURIComponent(cat);
+        return `#shop/${catSlug}`;
+      }
+      return '#shop';
+    }
+    case 'product': {
+      if (options?.product) {
+        return getProductHash(options.product, options.products || []);
+      }
+      return '#shop';
+    }
+    default:
+      return '#home';
+  }
+}
+
+function parseHashRoute(
+  rawHash: string,
+  productList: Product[],
+  categoryList: Category[]
+): { tab: AppTab; category: string; product: Product | null; isPendingProductSlug?: boolean } {
+  const cleaned = rawHash.replace(/^#\/?/, '').trim();
+  if (!cleaned || cleaned.toLowerCase() === 'home') {
+    return { tab: 'home', category: 'all', product: null };
+  }
+
+  const slashIdx = cleaned.indexOf('/');
+  const segment = (slashIdx === -1 ? cleaned : cleaned.slice(0, slashIdx)).toLowerCase();
+  const rest = slashIdx === -1 ? '' : cleaned.slice(slashIdx + 1).trim();
+
+  if (segment === 'our-story' || segment === 'story') {
+    return { tab: 'story', category: 'all', product: null };
+  }
+  if (segment === 'categories') {
+    return { tab: 'categories', category: 'all', product: null };
+  }
+  if (segment === 'contact' || segment === 'contacts') {
+    return { tab: 'contact', category: 'all', product: null };
+  }
+  if (segment === 'shop') {
+    if (!rest || rest.toLowerCase() === 'all' || rest.toLowerCase() === 'all-products') {
+      return { tab: 'shop', category: 'all', product: null };
+    }
+    const decodedRest = decodeURIComponent(rest);
+    const restSlug = slugify(decodedRest);
+    const matchedCat = categoryList.find(
+      (c) =>
+        slugify(c.name) === restSlug ||
+        slugify(c.id) === restSlug ||
+        c.name.toLowerCase() === decodedRest.toLowerCase()
+    );
+    return {
+      tab: 'shop',
+      category: matchedCat ? matchedCat.name : decodedRest,
+      product: null,
+    };
+  }
+  if (segment === 'product' && rest) {
+    const decodedRest = decodeURIComponent(rest);
+    const idSeparatorIdx = decodedRest.lastIndexOf('--');
+    const explicitId = idSeparatorIdx !== -1 ? decodedRest.slice(idSeparatorIdx + 2) : '';
+
+    const matchedProduct =
+      productList.find((p) => p.id === decodedRest) ||
+      (explicitId ? productList.find((p) => p.id === explicitId) : undefined) ||
+      productList.find((p) => slugify(p.title) === slugify(decodedRest)) ||
+      productList.find((p) => p.title.toLowerCase() === decodedRest.toLowerCase()) ||
+      null;
+
+    if (matchedProduct) {
+      return { tab: 'product', category: 'all', product: matchedProduct };
+    }
+    return { tab: 'product', category: 'all', product: null, isPendingProductSlug: true };
+  }
+
+  return { tab: 'home', category: 'all', product: null };
+}
+
 export default function App() {
   const [language, setLanguage] = useState<Language>('en');
-  const [activeTab, setActiveTab] = useState<'home' | 'story' | 'shop' | 'categories' | 'contact' | 'product'>('home');
+  const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
+  const [productsLoaded, setProductsLoaded] = useState(false);
   const [categories, setCategories] = useState<Category[]>(() => getStoredCategories());
   
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
@@ -58,10 +178,22 @@ export default function App() {
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
+  const productsRef = useRef<Product[]>(products);
+  const categoriesRef = useRef<Category[]>(categories);
+  const lastProgrammaticHashRef = useRef<string | null>(null);
+  const justSelectedCategoryRef = useRef(false);
+
+  productsRef.current = products;
+  categoriesRef.current = categories;
+
   // Load products & categories from Firebase Firestore
   const loadProductData = async () => {
-    const list = await fetchProducts();
-    setProducts(list);
+    try {
+      const list = await fetchProducts();
+      setProducts(list);
+    } finally {
+      setProductsLoaded(true);
+    }
   };
 
   const loadCategoriesData = async () => {
@@ -71,14 +203,146 @@ export default function App() {
     }
   };
 
+  const navigateTo = useCallback(
+    (
+      tab: AppTab,
+      options?: {
+        category?: string;
+        product?: Product;
+        replace?: boolean;
+        skipScroll?: boolean;
+      }
+    ) => {
+      const nextCategory = options?.category !== undefined ? options.category : 'all';
+      const targetHash = getRouteHash(tab, {
+        category: nextCategory,
+        product: options?.product,
+        products: productsRef.current,
+      });
+
+      setActiveTab(tab);
+      if (tab === 'shop') {
+        setSelectedCategory(nextCategory);
+        setSelectedProduct(null);
+      } else if (tab === 'product' && options?.product) {
+        setSelectedProduct(options.product);
+      } else {
+        setSelectedProduct(null);
+      }
+
+      if (window.location.hash !== targetHash) {
+        if (options?.replace) {
+          window.history.replaceState(null, '', targetHash);
+        } else {
+          lastProgrammaticHashRef.current = targetHash;
+          window.location.hash = targetHash;
+          window.setTimeout(() => {
+            if (lastProgrammaticHashRef.current === targetHash) {
+              lastProgrammaticHashRef.current = null;
+            }
+          }, 150);
+        }
+      }
+
+      if (!options?.skipScroll) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    []
+  );
+
+  // Sync React state from URL hash (supports initial deep links + mobile/browser Back & Forward)
+  const syncFromHash = useCallback(
+    (scrollOnNavigate: boolean, isInitialMount = false) => {
+      const currentHash = window.location.hash;
+
+      if (isInitialMount && (!currentHash || currentHash === '#')) {
+        window.history.replaceState(null, '', '#home');
+        setActiveTab('home');
+        setSelectedCategory('all');
+        setSelectedProduct(null);
+        return;
+      }
+
+      const parsed = parseHashRoute(currentHash, productsRef.current, categoriesRef.current);
+
+      if (parsed.isPendingProductSlug) {
+        // Wait for Firestore products to finish loading before falling back
+        if (productsLoaded) {
+          navigateTo('shop', { replace: true, skipScroll: true });
+        } else {
+          setActiveTab('product');
+          setSelectedProduct(null);
+        }
+        return;
+      }
+
+      setActiveTab(parsed.tab);
+      setSelectedCategory(parsed.category);
+      setSelectedProduct(parsed.product);
+
+      if (scrollOnNavigate) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [navigateTo, productsLoaded]
+  );
+
+  // Keep document title synchronized with current page/product
   useEffect(() => {
+    const baseTitle = 'Riyadh Furniture Hub';
+    if (activeTab === 'product' && selectedProduct) {
+      document.title = `${selectedProduct.title} | ${baseTitle}`;
+    } else if (activeTab === 'shop') {
+      document.title =
+        selectedCategory && selectedCategory !== 'all' && selectedCategory !== 'All Products'
+          ? `${selectedCategory} | Shop - ${baseTitle}`
+          : `Shop Catalog | ${baseTitle}`;
+    } else if (activeTab === 'story') {
+      document.title = `Our Story | ${baseTitle}`;
+    } else if (activeTab === 'categories') {
+      document.title = `Categories | ${baseTitle}`;
+    } else if (activeTab === 'contact') {
+      document.title = `Contact Us | ${baseTitle}`;
+    } else {
+      document.title = `${baseTitle} | Luxury Living & Office Interiors`;
+    }
+  }, [activeTab, selectedProduct, selectedCategory]);
+
+  useEffect(() => {
+    syncFromHash(false, true);
     loadProductData();
     loadCategoriesData();
     const unsubscribe = listenToAuth((user) => {
       setCurrentUser(user);
     });
     return () => unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Handle browser/mobile Back & Forward buttons cleanly
+  useEffect(() => {
+    const handleHashChange = () => {
+      const currentHash = window.location.hash;
+      if (lastProgrammaticHashRef.current && currentHash === lastProgrammaticHashRef.current) {
+        lastProgrammaticHashRef.current = null;
+        return;
+      }
+      lastProgrammaticHashRef.current = null;
+      syncFromHash(true, false);
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, [syncFromHash]);
+
+  // Re-resolve pending deep-linked product/category URLs once Firestore data finishes loading
+  useEffect(() => {
+    const currentHash = window.location.hash;
+    if (currentHash.startsWith('#product/') || currentHash.startsWith('#shop/')) {
+      syncFromHash(false, false);
+    }
+  }, [products, categories, productsLoaded, syncFromHash]);
 
   // Save cart to localStorage
   useEffect(() => {
@@ -124,15 +388,27 @@ export default function App() {
   };
 
   const handleSelectCategoryFromView = (categoryName: string) => {
-    setSelectedCategory(categoryName);
-    setActiveTab('shop');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    justSelectedCategoryRef.current = true;
+    queueMicrotask(() => {
+      justSelectedCategoryRef.current = false;
+    });
+    navigateTo('shop', { category: categoryName });
+  };
+
+  const handleShopCategoryFilterChange = (categoryName: string) => {
+    navigateTo('shop', { category: categoryName, skipScroll: true });
+  };
+
+  const handleTabNavigation = (tab: string) => {
+    const nextTab = tab as AppTab;
+    if (nextTab === 'shop' && justSelectedCategoryRef.current) {
+      return;
+    }
+    navigateTo(nextTab, { category: 'all' });
   };
 
   const handleOpenProduct = (product: Product) => {
-    setSelectedProduct(product);
-    setActiveTab('product');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigateTo('product', { product });
   };
 
   const totalCartCount = cartItems.reduce((acc, i) => acc + i.quantity, 0);
@@ -146,7 +422,7 @@ export default function App() {
       {/* Navigation Header with Marquee, Large Logo, Menu, Language Switcher & Cart */}
       <Navbar
         activeTab={activeTab}
-        setActiveTab={(tab: string) => setActiveTab(tab as any)}
+        setActiveTab={handleTabNavigation}
         cartCount={totalCartCount}
         onOpenCart={() => setIsCartOpen(true)}
         searchQuery={searchQuery}
@@ -163,10 +439,7 @@ export default function App() {
           <div>
             {/* Full-Size Auto-sliding Banners (4 provided banner images, bottom-right arrows) */}
             <FullHeroSlider 
-              onBannerClick={() => {
-                setActiveTab('shop');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }} 
+              onBannerClick={() => navigateTo('shop', { category: 'all' })} 
             />
 
             {/* Immediately below the banners: Categories Carousel/Bar */}
@@ -174,10 +447,7 @@ export default function App() {
               categories={categories}
               selectedCategory={selectedCategory}
               onSelectCategory={handleSelectCategoryFromView}
-              onViewAllCategories={() => {
-                setActiveTab('categories');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+              onViewAllCategories={() => navigateTo('categories')}
               products={products}
               lang={language}
             />
@@ -187,10 +457,7 @@ export default function App() {
               products={products}
               onSelectProduct={handleOpenProduct}
               onAddToCart={(p) => handleAddToCart(p, 1)}
-              onSeeAllClick={() => {
-                setActiveTab('shop');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+              onSeeAllClick={() => navigateTo('shop', { category: 'all' })}
               isAdmin={!!currentUser}
               onOpenAdminAdd={() => setIsAdminOpen(true)}
               lang={language}
@@ -198,28 +465,19 @@ export default function App() {
 
             {/* Section 3: Home Furniture Banner */}
             <HomeFurnitureBanner 
-              onExploreClick={() => {
-                setActiveTab('shop');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }} 
+              onExploreClick={() => navigateTo('shop', { category: 'all' })} 
               lang={language}
             />
 
             {/* Section 4: Office Furniture Banner (Redesigned with soft light background & gold tones) */}
             <OfficeFurnitureBanner 
-              onExploreClick={() => {
-                setActiveTab('shop');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }} 
+              onExploreClick={() => navigateTo('shop', { category: 'all' })} 
               lang={language}
             />
 
             {/* Section 5: About Business */}
             <AboutSection 
-              onShopNowClick={() => {
-                setActiveTab('shop');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }} 
+              onShopNowClick={() => navigateTo('shop', { category: 'all' })} 
               lang={language}
             />
 
@@ -228,11 +486,7 @@ export default function App() {
 
             {/* Section 7: Bedroom Collection (Single Bedroom Set) */}
             <BedroomCollectionSection 
-              onSeeAllClick={() => {
-                setSelectedCategory('Single Bedroom Set');
-                setActiveTab('shop');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }} 
+              onSeeAllClick={() => handleSelectCategoryFromView('Single Bedroom Set')} 
               lang={language}
             />
 
@@ -244,19 +498,13 @@ export default function App() {
 
             {/* Section 9: Customer Support */}
             <CustomerSupportSection 
-              onContactClick={() => {
-                setActiveTab('contact');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }} 
+              onContactClick={() => navigateTo('contact')} 
               lang={language}
             />
 
             {/* Section 10: Delivery Banner */}
             <DeliveryBannerSection 
-              onLearnMoreClick={() => {
-                setActiveTab('story');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }} 
+              onLearnMoreClick={() => navigateTo('story')} 
               lang={language}
             />
           </div>
@@ -264,10 +512,7 @@ export default function App() {
 
         {activeTab === 'story' && (
           <OurStoryView 
-            onExploreShop={() => {
-              setActiveTab('shop');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }} 
+            onExploreShop={() => navigateTo('shop', { category: 'all' })} 
             lang={language}
           />
         )}
@@ -276,7 +521,7 @@ export default function App() {
           <ShopView
             products={products}
             selectedCategory={selectedCategory}
-            setSelectedCategory={setSelectedCategory}
+            setSelectedCategory={handleShopCategoryFilterChange}
             onSelectProduct={handleOpenProduct}
             onAddToCart={(p) => handleAddToCart(p, 1)}
             isAdmin={!!currentUser}
@@ -292,14 +537,17 @@ export default function App() {
           <ProductDetailView
             product={selectedProduct}
             allProducts={products}
-            onBack={() => {
-              setActiveTab('shop');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onBack={() => navigateTo('shop', { category: selectedCategory })}
             onSelectProduct={handleOpenProduct}
             onAddToCart={(p, qty) => handleAddToCart(p, qty)}
             lang={language}
           />
+        )}
+
+        {activeTab === 'product' && !selectedProduct && !productsLoaded && (
+          <div className="min-h-[60vh] flex items-center justify-center">
+            <div className="w-8 h-8 border-2 border-[#C59A3F] border-t-transparent rounded-full animate-spin" />
+          </div>
         )}
 
         {activeTab === 'categories' && (
@@ -318,7 +566,7 @@ export default function App() {
 
       {/* Footer (Light Theme, Large Logo, Left-Aligned Links, Admin Link) */}
       <Footer 
-        setActiveTab={(tab: string) => setActiveTab(tab as any)}
+        setActiveTab={handleTabNavigation}
         onOpenAdmin={() => setIsAdminOpen(true)}
         lang={language}
       />
