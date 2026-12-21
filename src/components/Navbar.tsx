@@ -106,13 +106,15 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <img 
               src={BUSINESS_INFO.logoUrl} 
-              alt={BUSINESS_INFO.name}
+              alt="Riyadh Furniture Hub – Luxury Furniture Store in Riyadh"
               className="h-16 sm:h-20 w-auto object-contain max-w-[200px] sm:max-w-[260px]"
+              decoding="async"
+              fetchPriority="high"
             />
           </div>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center space-x-1 xl:space-x-2 rtl:space-x-reverse">
+          <nav aria-label="Main Navigation" className="hidden lg:flex items-center space-x-1 xl:space-x-2 rtl:space-x-reverse">
             <button
               onClick={() => handleNavClick('home')}
               className={`px-3.5 py-2 text-sm font-medium transition-all rounded-md relative cursor-pointer ${

@@ -178,9 +178,9 @@ export const ContactView: React.FC<ContactViewProps> = ({ lang = 'en' }) => {
                 <div className="w-12 h-12 rounded-full bg-[#1A2332] text-[#C59A3F] mx-auto flex items-center justify-center">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
-                <h4 className="font-serif font-bold text-[#1A2332] text-base">
+                <h3 className="font-serif font-bold text-[#1A2332] text-base">
                   {isAr ? 'شكراً لك! تم استلام رسالتك بنجاح.' : 'Thank you! Your message has been received.'}
-                </h4>
+                </h3>
                 <p className="text-stone-600 text-xs max-w-sm mx-auto">
                   {isAr 
                     ? `سيتواصل معك فريقنا في الرياض قريباً على ${formData.phone || formData.email || 'رقمك'}.`
@@ -343,6 +343,25 @@ export const ContactView: React.FC<ContactViewProps> = ({ lang = 'en' }) => {
                   <Clock className="w-4 h-4 text-[#C59A3F] shrink-0" />
                   <span>{isAr ? 'مفتوح يومياً: 9:00 صباحاً – 11:00 مساءً' : 'Open Daily: 9:00 AM – 11:00 PM'}</span>
                 </div>
+              </div>
+
+              <div className="pt-3 border-t border-stone-100">
+                <a
+                  href={BUSINESS_INFO.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow Riyadh Furniture Hub on Facebook"
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#1877F2] hover:bg-[#166fe5] text-white text-xs font-semibold shadow-xs transition-colors"
+                >
+                  <svg
+                    className="w-4 h-4 fill-white shrink-0"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                  </svg>
+                  <span>{isAr ? 'تابعنا على فيسبوك' : 'Follow Us on Facebook'}</span>
+                </a>
               </div>
             </div>
 

@@ -23,7 +23,9 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onShopNowClick, lang
                 <div className="rounded-2xl overflow-hidden shadow-md aspect-4/5 bg-stone-200">
                   <img
                     src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80"
-                    alt="Living Room Riyadh"
+                    alt="Modern Living Room Furniture in Riyadh – Riyadh Furniture Factory"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                   />
                 </div>
@@ -51,7 +53,9 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onShopNowClick, lang
                 <div className="rounded-2xl overflow-hidden shadow-md aspect-4/5 bg-stone-200">
                   <img
                     src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80"
-                    alt="Master Bedroom Suite"
+                    alt="Handcrafted Master Bedroom Suite and Upholstered Bed Frame in Riyadh"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                   />
                 </div>

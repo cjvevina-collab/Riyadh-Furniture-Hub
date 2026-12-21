@@ -80,9 +80,9 @@ export const FAQSection: React.FC<FAQSectionProps> = ({ lang = 'en' }) => {
         {/* WhatsApp Callout (Navy & Gold, No Green) */}
         <div className="mt-10 p-6 rounded-2xl bg-stone-50 border border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left rtl:sm:text-right">
           <div>
-            <h4 className="font-serif font-bold text-stone-900 text-base">
+            <h3 className="font-serif font-bold text-stone-900 text-base">
               Have another question about customized sizes or finishes?
-            </h4>
+            </h3>
             <p className="text-stone-500 text-xs sm:text-sm mt-0.5">
               Our factory consultation team in Riyadh is available 24/7 on WhatsApp.
             </p>

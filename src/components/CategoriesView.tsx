@@ -58,9 +58,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                 <div className="relative aspect-16/10 overflow-hidden bg-stone-100">
                   <img
                     src={cat.imageUrl}
-                    alt={cat.name}
+                    alt={`${cat.name} Collection in Riyadh – Riyadh Furniture Hub`}
                     className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700"
                     loading="lazy"
+                    decoding="async"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
                   

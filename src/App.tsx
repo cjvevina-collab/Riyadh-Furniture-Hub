@@ -34,6 +34,8 @@ import { fetchProducts, fetchCategories, listenToAuth } from './firebase';
 import { INITIAL_PRODUCTS } from './data/initialData';
 import { getStoredCategories } from './data/categories';
 import { Language } from './data/translations';
+import { applyRouteSeo } from './utils/seo';
+import { initAnalyticsAndVerification, trackEvent, trackPageView } from './utils/analytics';
 
 type AppTab = 'home' | 'story' | 'shop' | 'categories' | 'contact' | 'product';
 
@@ -288,28 +290,35 @@ export default function App() {
     [navigateTo, productsLoaded]
   );
 
-  // Keep document title synchronized with current page/product
+  // Synchronize complete SEO meta tags, OpenGraph, Twitter cards, Canonical URL & JSON-LD Schema.org
   useEffect(() => {
-    const baseTitle = 'Riyadh Furniture Hub';
+    applyRouteSeo({
+      activeTab,
+      language,
+      selectedProduct,
+      selectedCategory,
+      products,
+      categories,
+    });
+    trackPageView(window.location.hash || '#home', document.title);
     if (activeTab === 'product' && selectedProduct) {
-      document.title = `${selectedProduct.title} | ${baseTitle}`;
-    } else if (activeTab === 'shop') {
-      document.title =
-        selectedCategory && selectedCategory !== 'all' && selectedCategory !== 'All Products'
-          ? `${selectedCategory} | Shop - ${baseTitle}`
-          : `Shop Catalog | ${baseTitle}`;
-    } else if (activeTab === 'story') {
-      document.title = `Our Story | ${baseTitle}`;
-    } else if (activeTab === 'categories') {
-      document.title = `Categories | ${baseTitle}`;
-    } else if (activeTab === 'contact') {
-      document.title = `Contact Us | ${baseTitle}`;
-    } else {
-      document.title = `${baseTitle} | Luxury Living & Office Interiors`;
+      trackEvent('view_item', {
+        currency: 'SAR',
+        value: selectedProduct.price,
+        items: [
+          {
+            item_id: selectedProduct.id,
+            item_name: selectedProduct.title,
+            item_category: selectedProduct.category,
+            price: selectedProduct.price,
+          },
+        ],
+      });
     }
-  }, [activeTab, selectedProduct, selectedCategory]);
+  }, [activeTab, language, selectedProduct, selectedCategory, products, categories]);
 
   useEffect(() => {
+    initAnalyticsAndVerification();
     syncFromHash(false, true);
     loadProductData();
     loadCategoriesData();
@@ -367,6 +376,19 @@ export default function App() {
       return [...prev, { product, quantity }];
     });
     setIsCartOpen(true);
+    trackEvent('add_to_cart', {
+      currency: 'SAR',
+      value: product.price * quantity,
+      items: [
+        {
+          item_id: product.id,
+          item_name: product.title,
+          item_category: product.category,
+          price: product.price,
+          quantity,
+        },
+      ],
+    });
   };
 
   const handleUpdateQuantity = (productId: string, quantity: number) => {
@@ -437,6 +459,12 @@ export default function App() {
       <main className="flex-1">
         {activeTab === 'home' && (
           <div>
+            {/* Semantic H1 for Homepage SEO & Accessibility (preserves visual layout) */}
+            <h1 className="sr-only">
+              {language === 'ar'
+                ? 'مركز الرياض للأثاث – سرر وغرف نوم فاخرة ومراتب طبية مع توصيل مجاني بالرياض'
+                : 'Riyadh Furniture Hub – Luxury Beds, Bedroom Sets & Medicated Mattresses in Riyadh'}
+            </h1>
             {/* Full-Size Auto-sliding Banners (4 provided banner images, bottom-right arrows) */}
             <FullHeroSlider 
               onBannerClick={() => navigateTo('shop', { category: 'all' })} 

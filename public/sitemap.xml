@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml"
+>
+  <!-- Primary Pages -->
+  <url>
+    <loc>https://riyadhfurniturehub.com/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en-SA" href="https://riyadhfurniturehub.com/" />
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://riyadhfurniturehub.com/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riyadhfurniturehub.com/" />
+    <image:image>
+      <image:loc>https://i.postimg.cc/wBBTYrSW/Riyadh-Luxury-Furniture-Emblem.png</image:loc>
+      <image:title>Riyadh Furniture Hub - Premium Furniture in Riyadh</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://riyadhfurniturehub.com/#shop</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://riyadhfurniturehub.com/#categories</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://riyadhfurniturehub.com/#our-story</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://riyadhfurniturehub.com/#contact</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+  </url>
+
+  <!-- Product Category Pages -->
+  <url>
+    <loc>https://riyadhfurniturehub.com/#shop/single-bed</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://riyadhfurniturehub.com/#shop/twin-bed</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://riyadhfurniturehub.com/#shop/double-queen-bed</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://riyadhfurniturehub.com/#shop/king-size-bed</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://riyadhfurniturehub.com/#shop/metal-bed-single-size</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://riyadhfurniturehub.com/#shop/metal-bunk-bed</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://riyadhfurniturehub.com/#shop/single-bedroom-set</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://riyadhfurniturehub.com/#shop/twin-size-bedroom-set</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://riyadhfurniturehub.com/#shop/luxury-bedroom-set</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://riyadhfurniturehub.com/#shop/spring-mattress</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://riyadhfurniturehub.com/#shop/medicated-mattress</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+
+  <!-- Featured Starter Product -->
+  <url>
+    <loc>https://riyadhfurniturehub.com/#product/al-malaz-velvet-single-bed-frame</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&amp;fit=crop&amp;w=1000&amp;q=80</image:loc>
+      <image:title>Al-Malaz Velvet Single Bed Frame - Riyadh Furniture Hub</image:title>
+    </image:image>
+  </url>
+</urlset>

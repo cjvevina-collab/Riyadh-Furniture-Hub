@@ -13,6 +13,10 @@ export interface Product {
   inStock: boolean;
   isFeatured?: boolean;
   createdAt?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string;
+  imageAlt?: string;
 }
 
 export interface Category {

@@ -69,7 +69,9 @@ export const BedroomCollectionSection: React.FC<BedroomCollectionSectionProps> =
               <div className="rounded-2xl overflow-hidden aspect-16/10 shadow-xl bg-stone-100 relative group">
                 <img
                   src="https://images.unsplash.com/photo-1617325247661-675ab4b64ae2?auto=format&fit=crop&w=1200&q=85"
-                  alt="Single Bedroom Set Collection"
+                  alt="Single Bedroom Set Collection with Bed, Nightstand and Wardrobe in Riyadh"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />

@@ -273,7 +273,9 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             >
               <img
                 src={selectedImage}
-                alt={`${product.title} - ${currentImageIndex + 1}`}
+                alt={`${product.imageAlt || `${product.title} – ${product.category} in Riyadh`} (${currentImageIndex + 1})`}
+                fetchPriority="high"
+                decoding="async"
                 onError={(e) => {
                   (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=80';
                 }}
@@ -361,7 +363,9 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   >
                     <img
                       src={imgUrl}
-                      alt={`${product.title} preview ${idx + 1}`}
+                      alt={`${product.imageAlt || product.title} – view ${idx + 1} in Riyadh`}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </button>
@@ -686,7 +690,9 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   <div className="relative aspect-4/3 overflow-hidden bg-stone-100">
                     <img
                       src={relProduct.imageUrl}
-                      alt={relProduct.title}
+                      alt={relProduct.imageAlt || `${relProduct.title} – ${relProduct.category} in Riyadh`}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>

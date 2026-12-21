@@ -232,7 +232,9 @@ export const ShopView: React.FC<ShopViewProps> = ({
                 >
                   <img
                     src={product.imageUrl}
-                    alt={product.title}
+                    alt={product.imageAlt || `${product.title} – ${product.category} in Riyadh`}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
 

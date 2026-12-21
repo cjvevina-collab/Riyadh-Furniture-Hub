@@ -40,7 +40,9 @@ export const HomeFurnitureBanner: React.FC<HeroProps> = ({ onExploreClick, lang 
           <div className="lg:col-span-6 min-h-[300px] lg:min-h-full relative overflow-hidden bg-stone-100">
             <img
               src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=85"
-              alt="Home Furniture in Riyadh"
+              alt="Modern Home and Bedroom Furniture Collection in Riyadh – Free Delivery"
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700"
               onError={(e) => {
                 e.currentTarget.src = 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&q=85';
@@ -66,7 +68,9 @@ export const OfficeFurnitureBanner: React.FC<HeroProps> = ({ onExploreClick, lan
           <div className="lg:col-span-6 order-2 lg:order-1 min-h-[300px] lg:min-h-full relative overflow-hidden bg-stone-100">
             <img
               src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1200&q=85"
-              alt="Executive Office Furniture Riyadh"
+              alt="Executive Office and Workspace Furniture in Riyadh, Saudi Arabia"
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700"
               onError={(e) => {
                 e.currentTarget.src = 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=85';

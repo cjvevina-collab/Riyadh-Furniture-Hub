@@ -41,7 +41,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenAdmin, lang 
               <Truck className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-[#1A2332] font-bold text-sm">Free Delivery Riyadh</h4>
+              <h3 className="text-[#1A2332] font-bold text-sm">Free Delivery Riyadh</h3>
               <p className="text-stone-500 text-xs mt-0.5">Complimentary door-to-door delivery across all Riyadh zones.</p>
             </div>
           </div>
@@ -51,7 +51,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenAdmin, lang 
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-[#1A2332] font-bold text-sm">Cash on Delivery</h4>
+              <h3 className="text-[#1A2332] font-bold text-sm">Cash on Delivery</h3>
               <p className="text-stone-500 text-xs mt-0.5">Inspect your furniture upon arrival and pay in cash easily.</p>
             </div>
           </div>
@@ -61,7 +61,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenAdmin, lang 
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-[#1A2332] font-bold text-sm">Factory Direct Quality</h4>
+              <h3 className="text-[#1A2332] font-bold text-sm">Factory Direct Quality</h3>
               <p className="text-stone-500 text-xs mt-0.5">Manufactured with seasoned hardwoods and premium fabrics.</p>
             </div>
           </div>
@@ -71,7 +71,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenAdmin, lang 
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-[#1A2332] font-bold text-sm">24/7 Dedicated Support</h4>
+              <h3 className="text-[#1A2332] font-bold text-sm">24/7 Dedicated Support</h3>
               <p className="text-stone-500 text-xs mt-0.5">Instant assistance on WhatsApp and telephone.</p>
             </div>
           </div>
@@ -85,7 +85,9 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenAdmin, lang 
             <div>
               <img 
                 src={BUSINESS_INFO.logoUrl} 
-                alt={BUSINESS_INFO.name} 
+                alt="Riyadh Furniture Hub – Luxury Furniture Store in Riyadh, Saudi Arabia" 
+                loading="lazy"
+                decoding="async"
                 className="h-20 sm:h-24 w-auto object-contain cursor-pointer"
                 onClick={() => handleNav('home')}
               />
@@ -99,6 +101,25 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenAdmin, lang 
             <div className="text-xs text-stone-500 flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-[#C59A3F] shrink-0" />
               <span>{BUSINESS_INFO.address}</span>
+            </div>
+
+            <div className="pt-1">
+              <a
+                href={BUSINESS_INFO.facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow Riyadh Furniture Hub on Facebook"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-stone-200 hover:border-[#1877F2] hover:bg-[#1877F2] text-stone-700 hover:text-white text-xs font-semibold shadow-xs transition-all group"
+              >
+                <svg
+                  className="w-4 h-4 fill-[#1877F2] group-hover:fill-white transition-colors shrink-0"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                </svg>
+                <span>{isAr ? 'تابعنا على فيسبوك' : 'Follow on Facebook'}</span>
+              </a>
             </div>
           </div>
 
@@ -243,6 +264,22 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenAdmin, lang 
                 <MapPin className="w-4 h-4 text-[#C59A3F] shrink-0 mt-0.5" />
                 <span>{BUSINESS_INFO.address}</span>
               </div>
+
+              <a
+                href={BUSINESS_INFO.facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2.5 text-stone-700 hover:text-[#1877F2] transition-colors font-medium"
+              >
+                <svg
+                  className="w-4 h-4 fill-[#1877F2] shrink-0"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                </svg>
+                <span>Facebook Page</span>
+              </a>
             </div>
           </div>
 

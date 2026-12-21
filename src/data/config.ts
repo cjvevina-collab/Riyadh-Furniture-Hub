@@ -11,6 +11,7 @@ export const BUSINESS_INFO = {
   whatsappRaw: '966570713184',
   email: 'bfbcgi@gmail.com',
   website: 'https://riyadhfurniturehub.com/',
+  facebookUrl: 'https://www.facebook.com/riyadh.furniture.hub.2026/',
   logoUrl: 'https://i.postimg.cc/wBBTYrSW/Riyadh-Luxury-Furniture-Emblem.png',
   currency: 'SAR',
   currencyArabic: 'ر.س',

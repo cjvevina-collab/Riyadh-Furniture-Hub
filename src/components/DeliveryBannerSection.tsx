@@ -66,9 +66,9 @@ export const DeliveryBannerSection: React.FC<DeliveryBannerSectionProps> = ({
                 <div className="w-16 h-16 rounded-2xl bg-amber-50 text-[#C59A3F] mx-auto flex items-center justify-center">
                   <Truck className="w-8 h-8" />
                 </div>
-                <h4 className="font-serif font-bold text-lg text-stone-900">
+                <h3 className="font-serif font-bold text-lg text-stone-900">
                   White Glove Delivery
-                </h4>
+                </h3>
                 <p className="text-xs text-stone-500 leading-relaxed">
                   Our professional fleet operates daily from our central Riyadh facility ({BUSINESS_INFO.address}).
                 </p>

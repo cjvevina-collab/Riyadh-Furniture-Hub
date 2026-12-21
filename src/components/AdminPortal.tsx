@@ -18,7 +18,8 @@ import {
   ShieldCheck,
   Star,
   FolderPlus,
-  Layers
+  Layers,
+  Globe
 } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { Product, OrderDetails, Category } from '../types';
@@ -36,6 +37,7 @@ import {
   getLocalOrders
 } from '../firebase';
 import { saveStoredCategories } from '../data/categories';
+import { AdminSeoPanel } from './AdminSeoPanel';
 
 interface AdminPortalProps {
   isOpen: boolean;
@@ -56,7 +58,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   onRefreshProducts,
   onUpdateCategories
 }) => {
-  const [activeTab, setActiveTab] = useState<'products' | 'categories' | 'rules' | 'orders'>('products');
+  const [activeTab, setActiveTab] = useState<'products' | 'categories' | 'seo' | 'rules' | 'orders'>('products');
 
   // Auth form states (only email & password as requested)
   const [email, setEmail] = useState('');
@@ -82,6 +84,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     color: string;
     inStock: boolean;
     isFeatured: boolean;
+    seoTitle: string;
+    seoDescription: string;
+    seoKeywords: string;
+    imageAlt: string;
   }>({
     title: '',
     category: 'Single Bed',
@@ -94,7 +100,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     material: 'Kiln-Dried Hardwood & Fabric',
     color: 'Sand Beige',
     inStock: true,
-    isFeatured: false
+    isFeatured: false,
+    seoTitle: '',
+    seoDescription: '',
+    seoKeywords: '',
+    imageAlt: ''
   });
 
   const [imageUrlInput, setImageUrlInput] = useState('');
@@ -214,7 +224,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       material: 'Kiln-Dried Hardwood & Fabric',
       color: 'Sand Beige',
       inStock: true,
-      isFeatured: false
+      isFeatured: false,
+      seoTitle: '',
+      seoDescription: '',
+      seoKeywords: '',
+      imageAlt: ''
     });
     setImageUrlInput('');
     setUploadStatus('');
@@ -236,7 +250,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       material: p.material || '',
       color: p.color || '',
       inStock: p.inStock,
-      isFeatured: !!p.isFeatured
+      isFeatured: !!p.isFeatured,
+      seoTitle: p.seoTitle || '',
+      seoDescription: p.seoDescription || '',
+      seoKeywords: p.seoKeywords || '',
+      imageAlt: p.imageAlt || ''
     });
     setImageUrlInput('');
     setUploadStatus('');
@@ -263,7 +281,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         color: p.color || '',
         inStock: p.inStock,
         isFeatured: !!p.isFeatured,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        ...(p.seoDescription ? { seoDescription: p.seoDescription } : {}),
+        ...(p.seoKeywords ? { seoKeywords: p.seoKeywords } : {}),
+        ...(p.imageAlt ? { imageAlt: p.imageAlt } : {})
       };
 
       const res = await saveProduct(duplicatedProduct);
@@ -430,7 +451,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         color: productForm.color,
         inStock: productForm.inStock,
         isFeatured: productForm.isFeatured,
-        createdAt: existing?.createdAt || new Date().toISOString()
+        createdAt: existing?.createdAt || new Date().toISOString(),
+        ...(productForm.seoTitle.trim() ? { seoTitle: productForm.seoTitle.trim() } : {}),
+        ...(productForm.seoDescription.trim() ? { seoDescription: productForm.seoDescription.trim() } : {}),
+        ...(productForm.seoKeywords.trim() ? { seoKeywords: productForm.seoKeywords.trim() } : {}),
+        ...(productForm.imageAlt.trim() ? { imageAlt: productForm.imageAlt.trim() } : {})
       };
 
       const res = await saveProduct(item);
@@ -685,6 +710,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 >
                   <Layers className="w-4 h-4 text-[#C59A3F]" />
                   <span>Categories ({categories.length})</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveTab('seo')}
+                  className={`py-3.5 px-3.5 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors ${
+                    activeTab === 'seo'
+                      ? 'border-[#C59A3F] text-[#1A2332] bg-white font-bold'
+                      : 'border-transparent text-stone-600 hover:text-stone-900'
+                  }`}
+                >
+                  <Globe className="w-4 h-4 text-[#C59A3F]" />
+                  <span>SEO &amp; AI</span>
                 </button>
 
                 <button
@@ -1003,6 +1040,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
             )}
 
+            {/* TAB: SEO & AI SEO COMMAND CENTER */}
+            {activeTab === 'seo' && (
+              <AdminSeoPanel products={products} categories={categories} />
+            )}
+
             {/* TAB 4: ORDERS */}
             {activeTab === 'orders' && (
               <div className="p-6 max-h-[70vh] overflow-y-auto space-y-6">
@@ -1285,6 +1327,84 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   />
                   <span className="font-semibold text-stone-800">Show in Featured Products</span>
                 </label>
+              </div>
+
+              {/* Optional Per-Product SEO & AI Search Optimization */}
+              <div className="p-4 rounded-xl bg-[#FAF8F5] border border-stone-200 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Globe className="w-4 h-4 text-[#C59A3F]" />
+                  <span className="font-bold text-stone-900">
+                    Product SEO &amp; AI Search (Optional – Auto-generated if empty)
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                      Custom SEO Title ({productForm.seoTitle.length}/65)
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={70}
+                      value={productForm.seoTitle}
+                      onChange={(e) => setProductForm({ ...productForm, seoTitle: e.target.value })}
+                      placeholder={productForm.title ? `${productForm.title} – ${productForm.price || 'Price'} SAR | Riyadh` : 'Auto-generated from title & price'}
+                      className="w-full px-3 py-2 bg-white border border-stone-200 rounded-lg text-xs text-stone-900 focus:outline-hidden focus:border-[#C59A3F]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                      Cover Image Alt Text (Image SEO)
+                    </label>
+                    <input
+                      type="text"
+                      value={productForm.imageAlt}
+                      onChange={(e) => setProductForm({ ...productForm, imageAlt: e.target.value })}
+                      placeholder={productForm.title ? `${productForm.title} – ${productForm.category} in Riyadh` : 'Describe the product photo'}
+                      className="w-full px-3 py-2 bg-white border border-stone-200 rounded-lg text-xs text-stone-900 focus:outline-hidden focus:border-[#C59A3F]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                    Custom Meta Description ({productForm.seoDescription.length}/160)
+                  </label>
+                  <textarea
+                    rows={2}
+                    maxLength={170}
+                    value={productForm.seoDescription}
+                    onChange={(e) => setProductForm({ ...productForm, seoDescription: e.target.value })}
+                    placeholder="Auto-generated with category, specs, Riyadh free same-day delivery & COD..."
+                    className="w-full px-3 py-2 bg-white border border-stone-200 rounded-lg text-xs text-stone-900 focus:outline-hidden focus:border-[#C59A3F]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                    SEO Keywords (English / Arabic, comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={productForm.seoKeywords}
+                    onChange={(e) => setProductForm({ ...productForm, seoKeywords: e.target.value })}
+                    placeholder="e.g. king bed Riyadh, velvet bed, سرير كينج الرياض"
+                    className="w-full px-3 py-2 bg-white border border-stone-200 rounded-lg text-xs text-stone-900 focus:outline-hidden focus:border-[#C59A3F]"
+                  />
+                </div>
+
+                {/* Live Google Search Snippet Preview */}
+                <div className="p-3 bg-white rounded-lg border border-stone-200 space-y-0.5">
+                  <div className="text-[10px] text-emerald-700 font-medium truncate">
+                    https://riyadhfurniturehub.com/#product/{(productForm.title || 'product-name').toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-')}
+                  </div>
+                  <div className="text-[13px] font-semibold text-[#1a0dab] truncate">
+                    {productForm.seoTitle || `${productForm.title || 'Product Title'} – ${productForm.price || '0'} SAR | Riyadh Furniture Hub`}
+                  </div>
+                  <div className="text-[11px] text-stone-600 line-clamp-2">
+                    {productForm.seoDescription || `Shop ${productForm.title || 'this item'} (${productForm.category}) in Riyadh. Free same-day delivery & Cash on Delivery.`}
+                  </div>
+                </div>
               </div>
 
               <div className="flex justify-end gap-2.5 pt-4 border-t border-stone-200">

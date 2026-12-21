@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { Category, Product } from '../types';
 import { Language, TRANSLATIONS } from '../data/translations';
 
@@ -12,6 +12,14 @@ interface HomeCategoriesBarProps {
   lang?: Language;
 }
 
+function getCategoryColumns(): number {
+  if (typeof window === 'undefined') return 6;
+  if (window.matchMedia('(min-width: 1024px)').matches) return 6;
+  if (window.matchMedia('(min-width: 768px)').matches) return 4;
+  if (window.matchMedia('(min-width: 640px)').matches) return 3;
+  return 2;
+}
+
 export const HomeCategoriesBar: React.FC<HomeCategoriesBarProps> = ({
   categories,
   selectedCategory,
@@ -21,6 +29,21 @@ export const HomeCategoriesBar: React.FC<HomeCategoriesBarProps> = ({
   lang = 'en'
 }) => {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+  const isAr = lang === 'ar';
+  const [cols, setCols] = useState<number>(() => getCategoryColumns());
+  const [showAll, setShowAll] = useState(false);
+
+  useEffect(() => {
+    const updateCols = () => setCols(getCategoryColumns());
+    updateCols();
+    window.addEventListener('resize', updateCols);
+    return () => window.removeEventListener('resize', updateCols);
+  }, []);
+
+  const twoRowsCount = cols * 2;
+  const hasMore = categories.length > twoRowsCount;
+  const visibleCategories = showAll || !hasMore ? categories : categories.slice(0, twoRowsCount);
+  const remainingCount = Math.max(0, categories.length - twoRowsCount);
 
   const fallbackImage = 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80';
 
@@ -46,9 +69,9 @@ export const HomeCategoriesBar: React.FC<HomeCategoriesBarProps> = ({
           </button>
         </div>
 
-        {/* Responsive Categories Grid - No slider, 2 per row on mobile, large images */}
+        {/* Responsive Categories Grid - Up to 2 rows initially, then View More */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4 md:gap-5">
-          {categories.map((cat) => {
+          {visibleCategories.map((cat) => {
             const isSelected = 
               (cat.id === 'all' && (selectedCategory === 'all' || selectedCategory === 'All Products')) ||
               selectedCategory.toLowerCase() === cat.name.toLowerCase();
@@ -71,9 +94,10 @@ export const HomeCategoriesBar: React.FC<HomeCategoriesBarProps> = ({
                 <div className="w-full aspect-4/3 sm:aspect-square rounded-xl sm:rounded-2xl overflow-hidden bg-stone-100 mb-2.5 border border-stone-200/70 group-hover:border-[#C59A3F] transition-colors relative shadow-xs">
                   <img
                     src={cat.imageUrl}
-                    alt={cat.name}
+                    alt={`${cat.name} – Riyadh Furniture Hub`}
                     className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
                     loading="lazy"
+                    decoding="async"
                     onError={(e) => {
                       e.currentTarget.src = fallbackImage;
                     }}
@@ -102,6 +126,32 @@ export const HomeCategoriesBar: React.FC<HomeCategoriesBarProps> = ({
             );
           })}
         </div>
+
+        {/* View More / Show Less Toggle Button */}
+        {hasMore && (
+          <div className="mt-7 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAll((prev) => !prev)}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-white border border-stone-300 hover:border-[#C59A3F] hover:text-[#A67D28] text-[#1A2332] text-xs sm:text-sm font-semibold shadow-xs transition-all cursor-pointer"
+            >
+              <span>
+                {showAll
+                  ? isAr
+                    ? 'عرض أقل'
+                    : 'Show Less'
+                  : isAr
+                  ? `عرض المزيد (${remainingCount})`
+                  : `View More (${remainingCount})`}
+              </span>
+              {showAll ? (
+                <ChevronUp className="w-4 h-4 text-[#C59A3F]" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-[#C59A3F]" />
+              )}
+            </button>
+          </div>
+        )}
 
       </div>
     </section>

@@ -5,17 +5,17 @@ export const BANNER_SLIDES = [
   {
     id: 2,
     imageUrl: 'https://i.postimg.cc/6pKwN0bQ/banner2323-(2).jpg',
-    alt: 'Riyadh Furniture Hub Banner 1'
+    alt: 'Luxury Beds and Bedroom Sets in Riyadh – Riyadh Furniture Hub Free Same-Day Delivery'
   },
   {
     id: 3,
     imageUrl: 'https://i.postimg.cc/Z5mZhcsR/banner2323-(3).jpg',
-    alt: 'Riyadh Furniture Hub Banner 2'
+    alt: 'Handcrafted King, Queen and Single Beds in Riyadh with Cash on Delivery'
   },
   {
     id: 4,
     imageUrl: 'https://i.postimg.cc/Mpwx8D3H/banner2323-(4).jpg',
-    alt: 'Riyadh Furniture Hub Banner 3'
+    alt: 'Medicated Orthopedic Mattresses and Modern Furniture at Direct Factory Prices in Riyadh'
   }
 ];
 
@@ -74,6 +74,8 @@ export const FullHeroSlider: React.FC<FullHeroSliderProps> = ({ onBannerClick })
                 alt={slide.alt}
                 className="w-full h-full object-contain object-center select-none"
                 loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding={idx === 0 ? 'sync' : 'async'}
+                fetchPriority={idx === 0 ? 'high' : 'low'}
               />
             </div>
           );
