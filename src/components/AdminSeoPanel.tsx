@@ -7,7 +7,7 @@ import {
   AlertCircle,
   CheckCircle2,
   FileText,
-  Sparkles,
+  Bot,
   MapPin,
   BarChart3,
   ExternalLink,
@@ -98,7 +98,7 @@ export const AdminSeoPanel: React.FC<AdminSeoPanelProps> = ({ products, categori
 
         <div className="p-3 rounded-xl bg-white border border-stone-200 space-y-1">
           <div className="flex items-center gap-1.5 text-emerald-700 font-bold">
-            <Sparkles className="w-3.5 h-3.5" />
+            <Bot className="w-3.5 h-3.5" />
             <span>AI SEO (GEO)</span>
           </div>
           <p className="text-[11px] text-stone-500">llms.txt, AI bots allowed &amp; Speakable active</p>
@@ -179,7 +179,7 @@ export const AdminSeoPanel: React.FC<AdminSeoPanelProps> = ({ products, categori
 
         <div className="p-4 rounded-xl bg-[#FAF8F5] border border-stone-200 space-y-3">
           <div className="flex items-center gap-2 font-bold text-stone-900">
-            <Sparkles className="w-4 h-4 text-[#C59A3F]" />
+            <Bot className="w-4 h-4 text-[#C59A3F]" />
             <span>AI SEO Catalog (llms.txt)</span>
           </div>
           <p className="text-[11px] text-stone-600 leading-relaxed">
